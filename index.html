@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mythic Egg">
+<meta name="theme-color" content="#fdf6df">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="icon" href="assets/icon.png">
+<title>Mythic Egg</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;font-family:"Nunito","Baloo 2",system-ui,"Segoe UI",sans-serif;color:#6a4327;background:#b9da84;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+header{position:relative;z-index:60;display:flex;flex-wrap:wrap;gap:7px;padding:8px 10px 6px;align-items:center;justify-content:center;background:linear-gradient(#fdf6dfee,#fdf6df00)}
+.pill{background:linear-gradient(#fffaec,#f8ecc9);border:2px solid #c79a63;border-radius:999px;padding:5px 14px;font-weight:800;box-shadow:0 3px 0 #9c74423d,inset 0 1px 0 #fff;white-space:nowrap}
+#roundPill{background:linear-gradient(#ffeaa0,#f6c65a)}
+.bar{position:relative;flex:1 1 210px;max-width:420px;height:36px;padding:0;overflow:hidden}
+.fill{position:absolute;left:3px;top:3px;bottom:3px;width:0;max-width:calc(100% - 6px);border-radius:99px;background:linear-gradient(#ffc0ca,#f2667f 60%,#e4506d);transition:width .25s}
+.bar span{position:relative;display:block;text-align:center;line-height:32px;text-shadow:0 1px 3px #fff,0 0 6px #fff}
+.bar.bump{animation:bump .25s}
+@keyframes bump{50%{transform:scale(1.04)}}
+#stripWrap{order:5;min-width:0;flex:1 1 100%;display:flex;justify-content:center;gap:7px;flex-wrap:wrap;align-items:center}
+#strip{min-width:0;display:flex;gap:4px;overflow-x:auto;max-width:min(560px,100%);padding:3px 8px;min-height:42px;align-items:center;scrollbar-width:thin;font-size:12px}
+#strip button{flex:0 0 34px;height:34px;border-radius:50%;background:#fff;border:2px solid #dcb784}
+#strip button svg{width:100%;height:100%}
+.chip{font-size:13px;padding:4px 11px}
+.chip.hot{background:#ffd3cc;border-color:#d46a5a}
+#tip{position:fixed;z-index:70;display:none;max-width:250px;text-align:center;font-size:13px;pointer-events:none;white-space:normal;border-radius:14px}
+
+#field{position:relative;flex:1;min-height:0;overflow:hidden;--u:80px;
+ background:radial-gradient(ellipse 45% 40% at 50% 48%,#fdfbd0cc,transparent 70%),
+ radial-gradient(circle at 0 0,#5f8f3e 0,#7fab50 9%,transparent 26%),
+ radial-gradient(circle at 100% 0,#5f8f3e 0,#7fab50 9%,transparent 26%),
+ linear-gradient(115deg,transparent 30%,#fff7b533 42%,transparent 55%),
+ linear-gradient(#cfe59a,#aed375 45%,#93c160)}
+.deco{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.unit{position:absolute;transform:translate(-50%,-50%);width:var(--u);height:var(--u);z-index:10;pointer-events:none}
+.unit .art{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;animation:hop 2.2s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 5px 3px #4a5f2a55)}
+.unit .art img,.unit .art svg{max-width:100%;max-height:100%;object-fit:contain}
+#strip img,.cell img,.art-big img,#fusion .orb img{width:100%;height:100%;object-fit:contain}
+.cell img{height:76px}
+
+.unit.titan{width:calc(var(--u)*2.3);height:calc(var(--u)*2.3);z-index:9}
+.unit.titan:before{content:"";position:absolute;inset:-22%;border-radius:50%;background:repeating-conic-gradient(#fff3a8aa 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(#000 25%,transparent 68%);mask:radial-gradient(#000 25%,transparent 68%);animation:spin 18s linear infinite}
+.unit.titan .art{position:relative;filter:drop-shadow(0 0 18px #ffd94d)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.unit .name{position:absolute;left:50%;top:96%;transform:translateX(-50%);white-space:nowrap;background:#fdf3d6;border:1.5px solid #c79a63;border-radius:99px;padding:0 9px;font-weight:800;font-size:clamp(9px,calc(var(--u)*.15),14px)}
+@keyframes hop{50%{transform:translateY(-6px) scale(1.02,.98)}}
+.unit.chewed .art{animation:wob .18s linear infinite}
+@keyframes wob{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.unit.dead .art{animation:none;filter:grayscale(1);opacity:.22}
+.unit .cd{display:none;position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#fffaecee;border:2px dashed #9c7442;border-radius:99px;padding:2px 9px;font-weight:900;font-size:14px;white-space:nowrap}
+.unit.dead .cd{display:block}
+.unit.revive:after{content:"";position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(#fff,#ffe67acc 35%,transparent 70%);animation:glow 1.2s forwards}
+@keyframes glow{from{transform:scale(.2)}to{transform:scale(1.5);opacity:0}}
+
+#egg{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:200px;z-index:8;pointer-events:none;transition:top 1s,width 1s}
+#egg svg{display:block;width:100%;overflow:visible;transform-origin:50% 88%}
+#egg svg.shake{animation:shake 1.6s ease-in-out infinite}
+#egg svg.wild{animation:shake .24s linear infinite}
+@keyframes shake{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-4deg)}76%{transform:rotate(4deg)}84%{transform:rotate(-3deg)}92%{transform:rotate(2deg)}}
+.crack{fill:none;stroke:#8a5a38;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;opacity:0;transition:opacity .5s;filter:drop-shadow(0 0 3px #fff6a0)}
+.crack.on{opacity:1}
+.half{transition:transform .8s ease-in,opacity .8s}
+.open .top{transform:translate(-70px,-90px) rotate(-35deg);opacity:0}
+.open .bot{transform:translate(30px,30px) rotate(12deg);opacity:0}
+.open .crack{opacity:0}
+.tw{animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+
+.heart,.item{position:absolute;transform:translate(-50%,-50%)}
+.heart{width:42px;height:42px;z-index:30;animation:appear .5s ease-out,bob 2s .5s ease-in-out infinite}
+.heart svg{width:34px;height:32px;filter:drop-shadow(0 0 5px #ffd0dccc)}
+.item{z-index:32;width:56px;text-align:center;animation:appear .6s ease-out,bob 2.4s .6s ease-in-out infinite}
+.item>span{display:block;height:44px;filter:drop-shadow(0 0 8px #fff5a0)}
+.item img,.item svg{height:44px;max-width:52px}
+.item b{display:inline-block;background:#fdf3d6;border:1.5px solid #c79a63;border-radius:99px;padding:0 7px;font-size:13px}
+#field.compact .item{width:36px}
+#field.compact .item>span,#field.compact .item img,#field.compact .item svg{height:24px;max-width:34px}
+#field.compact .item b{font-size:10px;padding:0 3px;border-width:1px;white-space:nowrap}
+@keyframes appear{from{scale:.2;opacity:0}}
+@keyframes bob{50%{translate:0 -7px}}
+.fly{position:fixed;z-index:65;pointer-events:none;width:36px;height:36px}
+.fly svg,.fly img{width:100%;height:100%;object-fit:contain}
+
+.puff{position:absolute;z-index:45;width:22px;height:22px;border-radius:50%;background:#d9cdea;pointer-events:none}
+
+#vignette{position:absolute;inset:0;z-index:50;pointer-events:none;box-shadow:inset 0 0 55px 14px #e0433b88;opacity:0}
+#field.alarm #vignette{animation:blink .7s ease-in-out infinite}
+@keyframes blink{50%{opacity:1}}
+#banner{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);z-index:52;pointer-events:none;display:none;background:#fff0e4;border-color:#c4473c;color:#a82f27;font-size:17px}
+.arrow{position:absolute;z-index:51;width:40px;height:40px;margin:-20px;pointer-events:none;color:#d43a30;font-size:30px;line-height:40px;text-align:center;text-shadow:0 0 6px #fff;animation:blink2 .5s alternate infinite}
+@keyframes blink2{to{opacity:.35}}
+
+.overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:#46321eaa;padding:14px}
+.overlay.show{display:flex}
+.card{width:min(440px,100%);max-height:94vh;overflow:auto;text-align:center;background:linear-gradient(#fffaec,#f9edcb);border:4px solid #c79a63;border-radius:26px;padding:20px;box-shadow:0 20px 50px #0006;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+.card.wide{width:min(760px,100%)}
+@keyframes pop{from{scale:.6;opacity:0}}
+.card h2{margin-bottom:6px}
+.card h3{margin:14px 0 6px;text-align:left;border-bottom:2px dashed #c79a63}
+.card p{margin:6px 0 12px;line-height:1.45}
+.art-big{width:200px;height:200px;margin:auto}
+.art-big svg{width:100%;height:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+.cell{background:#fff;border:2px solid #e2c493;border-radius:14px;padding:6px;font-size:12px}
+.cell .pic{height:76px;font-size:40px;line-height:76px;color:#cbb48a}
+.cell svg{width:100%;height:76px}
+.cell b{display:block;font-size:13px}
+.btn{display:inline-block;margin:4px;padding:10px 22px;border-radius:99px;font-weight:900;background:linear-gradient(#ffd97a,#f2ac3d);border:2px solid #a9702c;box-shadow:0 4px 0 #a9702c}
+.btn.alt{background:#eef5d8;border-color:#8aa05c;box-shadow:0 4px 0 #8aa05c}
+#flash{position:fixed;inset:0;z-index:90;background:#fffbe0;opacity:0;pointer-events:none}
+#fusion{background:radial-gradient(#8a67b8,#241638);overflow:hidden}
+#fusion .orb{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;filter:drop-shadow(0 0 14px #ffe680)}
+#fusion .orb svg{width:100%;height:100%}
+#fusion p{position:absolute;bottom:9%;width:100%;text-align:center;color:#fff4bd;font-size:22px;font-weight:900}
+
+header{gap:6px}
+#roster{order:5;flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
+.group{display:flex;flex-direction:column;align-items:center;background:#fdf6dfdd;border:2px solid #c79a63;border-radius:14px;padding:1px 6px 4px}
+.group small{font-weight:800;font-size:11px}
+.slots{display:flex;gap:2px}
+.slot{position:relative;width:32px;height:36px;padding:1px;border-radius:10px;background:#fff;border:1.5px solid #dcb784;font-weight:900;color:#cbb48a}
+.slot img,.slot .titanbox{width:100%;height:100%;object-fit:contain;display:block}
+.slot.locked{background:#f3e8c8}
+.slot.dead>*{filter:grayscale(1);opacity:.25}
+.slot.dead:after{content:attr(data-cd);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6a4327;opacity:1}
+.slot.drop-out{animation:bump .4s}
+@media (max-width:720px){
+ .slot{width:27px;height:32px}.gods{order:3}
+ .pill{padding:3px 9px;font-size:13px}.bar{height:30px;padding:0}.bar span{line-height:26px}
+}
+#field{touch-action:none}
+.unit.base{width:calc(var(--u)*1.25);height:calc(var(--u)*1.2)}
+#egg{top:52%}
+.drop{position:fixed;z-index:65;transform:translate(-50%,-50%);width:58px;text-align:center;touch-action:none}
+.drop>span{display:block;height:44px;filter:drop-shadow(0 0 9px #fff5a0);animation:bob 1.8s ease-in-out infinite;pointer-events:none}
+.drop img,.drop svg{height:44px;max-width:52px;object-fit:contain}
+.drop b{display:inline-block;background:#fdf3d6;border:1.5px solid #c79a63;border-radius:99px;padding:0 7px;font-size:13px;pointer-events:none}
+.drop.ending>span,.drop.ending b{opacity:.45}
+.compact-ui .drop{width:42px}.compact-ui .drop>span,.compact-ui .drop img,.compact-ui .drop svg{height:30px;max-width:40px}.compact-ui .drop b{font-size:11px;padding:0 4px}
+.zombie{position:fixed;z-index:70;width:84px;height:90px;min-width:0;min-height:0;touch-action:none}
+.puff{position:fixed;z-index:72}
+.loss{position:fixed;z-index:71;transform:translate(-50%,-50%);font-weight:900;font-size:20px;color:#c4323c;text-shadow:0 0 5px #fff;pointer-events:none}
+.arrow{position:fixed}
+#vignette{position:fixed;z-index:68}
+body.alarm #vignette{animation:blink .7s ease-in-out infinite}
+#banner{position:fixed;top:50%;z-index:74;white-space:nowrap}
+.art-big img,.art-big .titanbox{width:100%;height:100%;object-fit:contain}
+.cell img,.cell .titanbox{width:100%;height:76px;object-fit:contain}
+.titanbox{position:relative;display:block;aspect-ratio:1}
+.titanbox .aura{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#ffe98acc 0 9deg,transparent 9deg 24deg),radial-gradient(#fff7b0,#ffd54f66 45%,transparent 70%);-webkit-mask:radial-gradient(#000 40%,transparent 72%);mask:radial-gradient(#000 40%,transparent 72%);animation:spin 16s linear infinite}
+.titanbox .body{position:absolute;left:12%;top:9%;width:76%;height:82%;object-fit:contain;filter:sepia(.35) saturate(1.7) drop-shadow(0 0 7px #ffd23f) drop-shadow(0 0 16px #ffb300)}
+.titanbox .head{position:absolute;width:14%;height:14%;margin:-7%;border-radius:50%;border:2px solid #ffd54f;background:#fff8e0 top center/135% auto no-repeat}
+.slot .titanbox{aspect-ratio:auto}.slot .titanbox .body{inset:0;width:100%;height:100%}.slot .head{display:none}
+#fusion .orb img{width:100%;height:100%;object-fit:contain}
+.zombie{width:auto;min-width:56px;min-height:62px;padding:0;z-index:75;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:crosshair}
+.zombie img{height:100%;width:auto;pointer-events:none;filter:drop-shadow(0 4px 3px #2c1f3d77);animation:lurch .9s ease-in-out infinite}
+@keyframes lurch{25%{rotate:-4deg}75%{rotate:4deg}}
+.zombie i{display:block;position:static;width:44px;height:7px;flex:0 0 7px;background:#fffc;border:1px solid #6a4327;border-radius:9px;overflow:hidden}
+.zombie i u{display:block;width:100%;height:100%;background:#e4506d}
+.zombie em{position:absolute;bottom:-7px;font-style:normal;font-weight:900;font-size:11px;background:#efe6fa;border:1px solid #7a5a99;border-radius:99px;padding:0 6px;pointer-events:none}
+.zombie.eat img{animation-duration:.25s}
+.loss.gain{color:#2f8a4a;z-index:76}
+#banner{z-index:76}
+#summonBar{display:none;flex:0 0 auto;gap:6px;overflow-x:auto;padding:5px 8px;background:linear-gradient(#efe3fb,#dccaf2);border-top:3px solid #9a78bd;z-index:66;position:relative;align-items:center;justify-content:safe center;touch-action:pan-x}
+#summonBar.show{display:flex}
+#summonBar>b{font-size:12px;flex:0 0 auto;text-align:center;line-height:1.3}
+.summon{flex:0 0 62px;height:72px;display:flex;flex-direction:column;align-items:center;border-radius:14px;background:#fffaec;border:2px solid #c79a63;box-shadow:0 3px 0 #9c744255;padding:2px}
+.summon img{width:100%;height:46px;object-fit:contain;pointer-events:none}
+.summon small{font-weight:900;font-size:11px;white-space:nowrap}
+.summon:disabled{cursor:default;filter:grayscale(1);opacity:.5}
+.hero{position:fixed;z-index:78;pointer-events:none;transform:translate(-50%,-50%);width:170px;height:170px}
+.hero:before{content:"";position:absolute;inset:-35%;border-radius:50%;background:repeating-conic-gradient(var(--c) 0 10deg,transparent 10deg 26deg);-webkit-mask:radial-gradient(#000 25%,transparent 70%);mask:radial-gradient(#000 25%,transparent 70%);animation:spin 4s linear infinite}
+.hero img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 14px var(--c))}
+.hero>span.lbl{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;background:#fdf3d6;border:2px solid #c79a63;border-radius:99px;padding:1px 12px;font-weight:900}
+.spell{position:fixed;z-index:79;pointer-events:none;width:46px;height:46px;margin:-23px;filter:drop-shadow(0 0 12px var(--c)) drop-shadow(0 0 4px #fff)}
+.spell img,.spell svg{width:100%;height:100%;object-fit:contain}
+.boom{position:fixed;z-index:77;pointer-events:none;width:150px;height:150px;margin:-75px;border-radius:50%;background:radial-gradient(#fff 15%,var(--c) 40%,transparent 70%)}
+.titanbox .body{left:0;top:0;width:100%;height:100%;filter:drop-shadow(0 0 6px #ffd23f)}
+.summon .titanbox{width:100%;height:46px;aspect-ratio:auto}
+.hero .titanbox{width:100%;height:100%}
+.bubble{position:fixed;z-index:95;pointer-events:none;transform:translate(-50%,-100%);background:#fffef6;border:3px solid #a9702c;border-radius:18px;padding:5px 14px;font-weight:900;font-size:19px;white-space:nowrap;color:#6a4327;box-shadow:0 5px 14px #0004}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-10px;width:14px;height:14px;background:#fffef6;border:solid #a9702c;border-width:0 3px 3px 0;transform:translateX(-50%) rotate(45deg)}
+.bubble{text-align:center;line-height:1.15}
+.bubble small{display:block;font-size:12px;opacity:.75}
+#winArt{margin-top:46px}
+#winTier{display:inline-block;background:#efe3fb;border:2px solid #9a78bd;border-radius:99px;padding:1px 14px;font-weight:800;font-size:13px}
+#night{position:absolute;inset:0;z-index:45;pointer-events:none;background:linear-gradient(#171040,#2c1f55 55%,#1d3040);opacity:0;transition:opacity 1.4s ease}
+#night.on{opacity:.23}
+#banner.active{transform:none;left:8px;font-size:13px;padding:2px 10px;background:#efe6fa;border-color:#7a5a99;color:#4d2f73}
+
+/* ===== iPhone Safari ===== */
+body{position:fixed;inset:0;height:auto;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html,body,button{touch-action:manipulation}
+body,img,button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
+#field,.drop,.zombie{touch-action:none}
+header{padding-top:max(8px,env(safe-area-inset-top))}
+.overlay{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.card{max-height:100%;-webkit-overflow-scrolling:touch}
+@media (max-width:720px){
+ #roster{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;touch-action:pan-x;-webkit-overflow-scrolling:touch}
+ .group{flex:0 0 auto}.gods{order:0}
+}
+@media (pointer:coarse){ /* bớt bộ lọc đổ bóng để WebKit đỡ nặng */
+ .heart svg,.unit .art,.zombie img,.drop>span{filter:none}
+}
+#nojs{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;background:#fdf6df;color:#6a4327;font:600 17px/1.5 system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div id="nojs"><div><b>Mythic Egg</b><br><br>If this message stays on screen, the game's code is not running.<br>The iPhone Files preview cannot run games.<br>Open the game's https:// link in Safari instead.</div></div>
+<noscript><style>#nojs{display:flex}</style></noscript>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <radialGradient id="hg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb3bd"/><stop offset=".55" stop-color="#f4526c"/><stop offset="1" stop-color="#d62e50"/></radialGradient>
+</defs></svg>
+<header>
+ <div class="pill" id="roundPill">⭐ <span id="round"></span></div>
+ <div class="pill bar" id="bar"><div class="fill" id="fill"></div><span id="count"></span></div>
+ <button class="pill" id="openBook">📖 <span id="owned"></span>/23</button>
+ <button class="pill" id="mute" aria-label="Sound on or off" title="Sound on/off">🔊</button>
+ <div class="pill chip" id="raidChip"></div>
+ <div class="pill chip" id="deadChip"></div>
+ <div id="roster"></div>
+</header>
+<div class="pill" id="tip"></div>
+<main id="field"><div id="night"></div><div id="egg"></div></main>
+<div id="summonBar" aria-label="Summon bar"></div>
+<div class="pill" id="banner"></div>
+<div id="vignette"></div>
+<div class="overlay" id="win"><div class="card">
+ <h2 id="winTitle"></h2><div class="art-big" id="winArt"></div><h2 id="winName"></h2><div id="winTier"></div><p id="winDesc"></p>
+ <button class="btn" id="next">Next Round ➜</button>
+</div></div>
+<div class="overlay" id="book"><div class="card wide">
+ <h2>📖 Collection <span id="bookCount"></span></h2><div id="bookBody"></div>
+ <p></p><button class="btn" data-close>Close</button><button class="btn alt" id="showSum">Summary</button><button class="btn alt" id="reset">Start Over</button>
+</div></div>
+<div class="overlay" id="summary"><div class="card">
+ <h2>🏆 Summary</h2><div class="art-big" id="sumArt"></div><p id="sumBody"></p>
+ <button class="btn" id="resume">Keep Playing</button>
+</div></div>
+<div class="overlay" id="fusion"></div>
+<div id="flash"></div>
+<script>
+const IMG = {"Mina": "assets/Mina.webp", "Sheep": "assets/Sheep.webp", "Kent": "assets/Kent.webp", "Rabbit": "assets/Rabbit.webp", "Farmer": "assets/Farmer.webp", "Bird": "assets/Bird.webp", "sun": "assets/sun.webp", "fire": "assets/fire.webp", "titan": "assets/titan.webp", "Hades": "assets/Hades.webp", "Walker": "assets/Walker.webp", "Runner": "assets/Runner.webp", "Miner": "assets/Miner.webp", "Spitter": "assets/Spitter.webp", "Knight": "assets/Knight.webp", "Necromancer": "assets/Necromancer.webp", "TitanBoss": "assets/TitanBoss.webp", "Pegasus": "assets/Pegasus.webp", "Cerberus": "assets/Cerberus.webp", "Phoenix": "assets/Phoenix.webp", "Minotaur": "assets/Minotaur.webp", "Hydra": "assets/Hydra.webp", "Chimera": "assets/Chimera.webp", "Griffin": "assets/Griffin.webp", "Centaur": "assets/Centaur.webp", "Medusa": "assets/Medusa.webp", "Cyclops": "assets/Cyclops.webp", "Zeus": "assets/Zeus.webp", "Poseidon": "assets/Poseidon.webp", "Demeter": "assets/Demeter.webp", "Athena": "assets/Athena.webp", "Apollo": "assets/Apollo.webp", "Artemis": "assets/Artemis.webp", "Ares": "assets/Ares.webp", "Hera": "assets/Hera.webp", "Hephaestus": "assets/Hephaestus.webp", "Hermes": "assets/Hermes.webp", "Dionysus": "assets/Dionysus.webp"};
+/* THAY ẢNH: 'Tên': 'đường dẫn hoặc data URI' (PNG nền trong suốt), ví dụ {'Titan':'titan.png','Zeus':'zeus.png','Walker':'z1.png'} */
+const CUSTOM = {};
+CUSTOM.titan = IMG.titan; // ảnh Titan hợp thể; có thể thay bằng 'titan.png'
+const $ = id => document.getElementById(id);
+$('nojs').remove();
+/* localStorage có thể ném lỗi (chế độ riêng tư, sandbox): khi đó giữ tạm trong bộ nhớ */
+const store = (()=>{
+ const mem = new Map();
+ return {
+  get(k){ if(mem.has(k)) return mem.get(k); try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); mem.delete(k); }catch(e){ mem.set(k,v); } },
+  remove(k){ mem.delete(k); try{ localStorage.removeItem(k); }catch(e){} }
+ };
+})();
+const KEY = 'trungThanThoai5', OLD_KEY = 'trungThanThoai4'; // giữ nguyên khóa để không mất tiến độ
+const rand = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => Math.max(a, Math.min(b,v));
+const L = '#7a4b2b';
+const S = (body,vb='0 0 200 200') => `<svg viewBox="${vb}"><g stroke="${L}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+const P = (d,f,x='') => `<path d="${d}" fill="${f}" ${x}/>`;
+const E = (x,y,rx,ry,f,x2='') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${x2}/>`;
+const C = (x,y,r,f,x2='') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${x2}/>`;
+const N = 'stroke="none"';
+const stroke = (d,c,w) => P(d,'none',`stroke="${L}" stroke-width="${w+5}"`) + P(d,'none',`stroke="${c}" stroke-width="${w}"`);
+const eye = (x,y,r=8,iris='#6b3f22') => E(x,y,r*.82,r,'#fff','stroke-width="1.5"')+C(x,y+1,r*.66,iris,N)+C(x,y+1.5,r*.36,'#2a1a14',N)+C(x+r*.25,y-r*.3,r*.27,'#fff',N)+C(x-r*.25,y+r*.4,r*.13,'#fff',N);
+const smile = (x,y,w=9) => P(`M${x-w} ${y}Q${x} ${y+w} ${x+w} ${y}`,'none');
+const cheek = (x,y) => E(x,y,7,4,'#ff8f8f',N+' opacity=".55"');
+const face = (x,y,dx=14,r=8,iris) => eye(x-dx,y,r,iris)+eye(x+dx,y,r,iris)+cheek(x-dx-7,y+12)+cheek(x+dx+7,y+12)+smile(x,y+13,6);
+const HEART = `<svg viewBox="0 0 34 32"><path d="M17 30C2 19 1 13 2 9C4 1 13 0 17 7C21 0 30 1 32 9C33 13 32 19 17 30Z" fill="url(#hg)" stroke="#fff" stroke-width="2"/><ellipse cx="9" cy="9" rx="4" ry="2.6" transform="rotate(-35 9 9)" fill="#fff" opacity=".85"/></svg>`;
+const gem = (body) => S(body,'0 0 100 100');
+const SPECIAL = [
+ `<img src="${IMG.sun}" alt="Sun">`, `<img src="${IMG.fire}" alt="Fire">`,
+ gem(P('M50 6L62 36L94 38L69 58L78 90L50 72L22 90L31 58L6 38L38 36Z','#ffd84a')),
+ gem(P('M50 6Q84 52 80 66Q74 92 50 92Q26 92 20 66Q16 52 50 6Z','#6cc8f0')+E(38,62,7,12,'#fff',N)),
+ gem(P('M56 4L18 56H44L34 96L82 38H54L72 4Z','#ffe14d')),
+ gem(P('M14 86Q8 16 88 12Q92 82 26 80Z','#9ad45a')+P('M20 82Q45 55 66 36','none')),
+ gem(P('M62 8Q20 20 24 58Q34 98 82 80Q48 76 46 48Q46 22 62 8Z','#fff0a8')),
+ gem(P('M28 16H72L94 40L50 92L6 40Z','#c99af0')+P('M6 40H94M28 16L50 92L72 16','none')),
+];
+const specialIcon = i => SPECIAL[(i-1)%SPECIAL.length];
+
+
+const src = n => CUSTOM[n] || IMG[n];
+const pic = n => `<img src="${src(n)}" alt="${n}" draggable="false">`;
+/* thứ tự trong mảng = thứ tự mở khóa */
+const MYTHS = [
+ ['Pegasus','A winged white horse born from the blood of Medusa.'],
+ ['Cerberus','The three-headed hound that guards the Underworld.'],
+ ['Centaur','Half human, half horse, like Chiron, teacher of heroes.'],
+ ['Hydra','The many-headed serpent of the Lerna swamp.'],
+ ['Phoenix','The firebird reborn from its own ashes.'],
+ ['Griffin','Lion body, eagle head and wings, keeper of golden treasure.'],
+ ['Minotaur','The bull-headed dweller of the labyrinth on Crete.'],
+ ['Medusa','The snake-haired maiden whose gaze turns to stone.'],
+ ['Chimera','A beast with a lion head, a goat body and a serpent tail.'],
+ ['Cyclops','The one-eyed giant who forged thunderbolts for Zeus.'],
+];
+const GODS = [
+ ['Zeus','King of the gods and lord of thunder.'],['Poseidon','God of the sea and earthquakes.'],
+ ['Hades','Ruler of the Underworld.'],['Athena','Goddess of wisdom and strategy.'],
+ ['Apollo','God of light and music.'],['Artemis','Goddess of the hunt and the moon.'],
+ ['Ares','God of war.'],['Hephaestus','God of the forge and fire.'],
+ ['Demeter','Goddess of the harvest.'],['Hera','Queen of Olympus and guardian of marriage.'],
+ ['Hermes','Messenger of the gods.'],['Dionysus','God of wine and festivals.'],
+];
+/* Titan hợp thể: ảnh trong CUSTOM.titan + hào quang */
+function titanArt(){
+ return `<span class="titanbox"><span class="aura"></span><img class="body" src="${CUSTOM.titan}" alt="Titan" draggable="false"></span>`;
+}
+const creature = i => { if(i===23) return {name:'Titan', desc:'The fusion of all twelve Olympians.', type:'Titan', art:titanArt};
+ const myth=i<=10, d=myth?MYTHS[i-1]:GODS[i-11];
+ return {name:d[0], desc:d[1], type:myth?'Mythical Creature':'Olympian God', art:()=>pic(d[0])}; };
+
+/* ================= TRẠNG THÁI ================= */
+const GOALS = [100,200,350,550,800, 1100,1500,2000,2600,3300,
+ 4200,5200,6400,7800,9400,11200,13300,15700,18500,21800,25800,31000, 40000];
+const BASE_MS = 3000, RESPAWN_MS = 60000, WARN_MS = 3000;
+const intervalSec = i => Math.max(12, Math.round(240*Math.pow(i/22,.85)));
+const rewardHearts = i => i===22 ? 500 : Math.max(12, Math.round(500*Math.pow(i/22,1.15)));
+const power = () => 1 + Math.floor((state.round-1)/4); // số tim mỗi lần click/vuốt
+/* 7 cấp zombie: tên, chiều cao tương đối, tốc độ tương đối. Máu = cấp. */
+const ZOMBIES = [['Walker',.8,1],['Runner',.82,1.6],['Miner',.9,.85],['Spitter',.92,1],['Knight',1.02,.8],['Necromancer',1.18,.9],['TitanBoss',1.4,.65]];
+const BASE = [['mai','Mina',20,17],['sheep','Sheep',50,13],['nam','Kent',80,17],['rabbit','Rabbit',15,76],['farmer','Farmer',50,86],['bird','Bird',85,76]];
+const freshRaid = () => rand(43000,47000);
+const fresh = () => ({round:1,hearts:0,unlocked:0,titan:false,hatched:false,wave:0,summonedInRound:{},casting:null,special:{},respawn:{},raidMs:freshRaid(),muted:false,stats:{hearts:0,zombies:0,eaten:0,ms:0}});
+let state = fresh();
+const goal = () => GOALS[state.round-1] ?? 40000 + 4000*(state.round-23);
+const total = () => state.unlocked + (state.titan?1:0);
+(function load(){
+ try{
+  // đọc bản lưu hiện tại, nếu chưa có thì chuyển tiến độ từ bản trước
+  const s = JSON.parse(store.get(KEY)) || JSON.parse(store.get(OLD_KEY));
+  if(!s || !(s.round>=1)) return;
+  state = Object.assign(fresh(), s);
+  state.unlocked = clamp(state.unlocked|0,0,22);
+  if(!state.hatched) state.hearts = clamp(state.hearts|0,0,goal()-1);
+  // kẹp bộ đếm theo chu kỳ hiện tại để không bị kẹt
+  for(let i=1;i<=state.unlocked;i++){
+   const max = intervalSec(i)*1000, v = state.special[i];
+   state.special[i] = v>0 ? Math.min(v,max) : max;
+  }
+  for(const id in state.respawn) state.respawn[id] = clamp(+state.respawn[id]||0,0,RESPAWN_MS);
+  state.raidMs = clamp(+state.raidMs||0, WARN_MS, 47000);
+ }catch(e){ state = fresh(); }
+})();
+let zombies = [], warn = null, busy = false, fusing = false;
+function save(){
+ const data = Object.assign({}, state);
+ if(warn || zombies.length) data.raidMs = WARN_MS; if(zombies.length) data.wave = Math.max(0,state.wave-1); // tải lại không thoát được đợt tấn công
+ try{ store.set(KEY, JSON.stringify(data)); }catch(e){}
+}
+/* ================= ÂM THANH ================= */
+let audio, unlocked = false; // chưa chạm thì không phát bất cứ âm thanh nào
+function beep(f1,f2,dur,vol=.07,type='sine'){
+ if(state.muted || !unlocked) return;
+ try{
+  audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+  audio.resume();
+  const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime;
+  o.type=type; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(audio.destination); o.start(); o.stop(t+dur);
+ }catch(e){}
+}
+
+
+/* ================= SÂN CHƠI ================= */
+const field = $('field');
+const W = () => field.clientWidth, H = () => field.clientHeight;
+const units = new Map(), slots = new Map();
+BASE.forEach(([id,name,x,y])=>{
+ const el = document.createElement('div');
+ el.className='unit base'; el.style.left=x+'%'; el.style.top=y+'%';
+ el.innerHTML = `<div class="art" style="animation-delay:-${rand(0,2)}s">${pic(name)}</div><span class="name">${name}</span><span class="cd"></span>`;
+ field.appendChild(el);
+ units.set(id,{id,x,y,el,cd:el.querySelector('.cd')});
+});
+function layout(){
+ const u = clamp(Math.min(W()/6.2, H()/4.6), 48, 130);
+ field.style.setProperty('--u', u+'px');
+ $('egg').style.width = Math.min(W()*.34, H()*.42, 270)+'px';
+ document.body.classList.toggle('compact-ui', innerWidth<600 || innerHeight<560);
+ placeAllDrops();
+}
+/* hoa cỏ trang trí */
+(function deco(){
+ let seed = 7; const r = () => (seed = seed*16807 % 2147483647)/2147483647;
+ const flower = c => `<svg width="18" height="18" viewBox="-10 -10 20 20">${[0,72,144,216,288].map(a=>`<ellipse cy="-5" rx="3.6" ry="4.8" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#ffc83d"/></svg>`;
+ const grass = `<svg width="22" height="14" viewBox="0 0 22 14"><path d="M2 14L4 3L8 12L11 0L14 12L18 3L20 14Z" fill="#7fb24c" opacity=".65"/></svg>`;
+ let html='';
+ for(let i=0;i<95;i++) html += `<span class="deco" style="left:${r()*100}%;top:${r()*100}%;scale:${.5+r()*.8}">${i%2 ? grass : flower(['#fff','#ff9fbc','#ffe36b','#c9a8f0','#ff8a7a'][i%5])}</span>`;
+ field.insertAdjacentHTML('afterbegin',html);
+})();
+
+/* ================= TRỨNG ================= */
+const PALETTE = [['#fff7ec','#f6c3bd','#e8955f'],['#f4fbff','#a9d8f4','#5b93c4'],['#fffbe8','#f7d57a','#c98f2a'],['#f8f0ff','#cfb0ee','#8a63b8'],['#effff6','#a5e0c4','#4a9a76'],['#fff3ea','#ffb48a','#d0653c']];
+const ZIG = '30,132 52,118 72,140 96,114 122,142 146,118 170,134';
+const SHELL = 'M100 8C55 8 22 90 22 145C22 205 56 234 100 234C144 234 178 205 178 145C178 90 145 8 100 8Z';
+function drawEgg(){
+ const [a,b,c] = PALETTE[(state.round-1)%PALETTE.length];
+ const spark = (x,y,s,d) => `<path class="tw" style="animation-delay:-${d}s" d="M${x} ${y-s}Q${x} ${y} ${x+s} ${y}Q${x} ${y} ${x} ${y+s}Q${x} ${y} ${x-s} ${y}Q${x} ${y} ${x} ${y-s}Z" fill="#fff"/>`;
+ const shell = `<path d="${SHELL}" fill="url(#eg)" stroke="${c}" stroke-width="3.5"/>
+  <g fill="${c}" opacity=".45"><ellipse cx="68" cy="100" rx="11" ry="14"/><ellipse cx="128" cy="80" rx="13" ry="17"/><ellipse cx="140" cy="165" rx="16" ry="18"/><ellipse cx="66" cy="182" rx="10" ry="11"/><circle cx="100" cy="50" r="7"/></g>
+  <path d="M42 150q-4-26 18-22q14 8 0 16q-8 2-7-6M158 118q6-24-14-22q-14 6-2 14M84 210q22 16 36-4q2-14-12-12" fill="none" stroke="#e8b23e" stroke-width="3" opacity=".8"/>
+  <ellipse cx="62" cy="78" rx="12" ry="30" transform="rotate(30 62 78)" fill="#fff" opacity=".65"/>`;
+ let nest='';
+ for(let i=0;i<22;i++){ const x=22+i*7.4, y=228+Math.sin(i*2.1)*5, rot=(i-11)*9;
+  nest += `<ellipse cx="${x}" cy="${y}" rx="7" ry="18" transform="rotate(${rot} ${x} ${y})" fill="${i%2?'#7fb24c':'#98c45a'}" stroke="#5f8a38" stroke-width="1.5"/>`; }
+ [30,62,100,140,172].forEach((x,i)=>nest+=`<circle cx="${x}" cy="${236-(i%2)*7}" r="6" fill="${i%2?'#ff9fbc':'#fff'}"/><circle cx="${x}" cy="${236-(i%2)*7}" r="2.4" fill="#ffc83d"/>`);
+ $('egg').innerHTML = `<svg viewBox="0 0 200 255"><defs>
+  <radialGradient id="eg" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>
+  <radialGradient id="halo"><stop offset="0" stop-color="#fffbd0"/><stop offset="1" stop-color="#fffbd0" stop-opacity="0"/></radialGradient>
+  <clipPath id="up"><polygon points="0,-10 200,-10 200,134 ${ZIG.split(' ').reverse().join(' ')} 0,132"/></clipPath>
+  <clipPath id="dn"><polygon points="0,132 ${ZIG} 200,134 200,260 0,260"/></clipPath></defs>
+  <ellipse cx="100" cy="130" rx="125" ry="145" fill="url(#halo)"/>
+  <g class="half bot"><g clip-path="url(#dn)">${shell}</g></g><g class="half top"><g clip-path="url(#up)">${shell}</g></g>
+  <polyline class="crack k1" points="100,10 90,44 112,66 92,92 108,118 96,140"/>
+  <path class="crack k2" d="M24 140L48 128L66 148L96 140M92 92L70 82L58 92"/>
+  <path class="crack k3" d="M96 140L122 148L138 128L176 140M108 118L132 110L142 90M122 148L116 172L132 188"/>
+  ${nest}${spark(20,70,11,0)}${spark(182,95,9,.5)}${spark(160,30,7,1)}${spark(45,28,6,.8)}${spark(115,120,8,.3)}</svg>`;
+}
+
+
+/* ================= HUD: bộ sưu tập trên cùng ================= */
+function renderRoster(){
+ const group = (cls,label,from,to) => {
+  let html='', n=0;
+  for(let i=from;i<=to;i++){
+   const open = i<=state.unlocked; if(open) n++;
+   html += open ? `<button class="slot" data-i="${i}" title="${creature(i).name}: +${rewardHearts(i)} hearts every ${intervalSec(i)}s">${creature(i).art()}</button>`
+                : `<button class="slot locked" data-i="${i}" title="Locked">?</button>`;
+  }
+  return `<div class="group ${cls}"><small>${label} ${n}/${to-from+1}</small><div class="slots">${html}</div></div>`;
+ };
+ $('roster').innerHTML = group('myths','Mythical Creatures',1,10) + group('gods','Olympian Gods',11,22)
+  + `<div class="group"><small>Titan ${state.titan?1:0}/1</small><div class="slots"><button class="slot ${state.titan?'':'locked'}" data-i="23" title="${state.titan?'Titan':'Locked'}">${state.titan?titanArt():'?'}</button></div></div>`;
+ slots.clear();
+ $('roster').querySelectorAll('.slot:not(.locked)').forEach(b=>{ if(b.dataset.i<=22) slots.set('c'+b.dataset.i,b); });
+ layout();
+}
+let tipTimer;
+function showTip(b){
+ const i = +b.dataset.i, tip=$('tip'), r=b.getBoundingClientRect(), id='c'+i;
+ if(b.classList.contains('locked')) tip.textContent = i===23 ? 'Titan: clear Round 23.' : `Unlocks in Round ${i}.`;
+ else if(i===23) tip.textContent = 'Titan: the fusion of all twelve Olympians.';
+ else tip.textContent = `${creature(i).name}: +${rewardHearts(i)} hearts every ${intervalSec(i)}s. ` + (id in state.respawn ? `Respawning (${fmt(state.respawn[id])}).` : `Next in ${fmt(state.special[i])}.`);
+ tip.style.display='block';
+ tip.style.left = clamp(r.left-100,6,Math.max(6,innerWidth-260))+'px'; tip.style.top = r.bottom+6+'px';
+ clearTimeout(tipTimer); tipTimer = setTimeout(()=>tip.style.display='none',2500);
+}
+['click','mouseover'].forEach(ev=>$('roster').addEventListener(ev, e=>{ const b=e.target.closest('.slot'); if(b) showTip(b); }));
+const fmt = ms => Math.ceil(ms/1000)+'s';
+function render(){
+ const g = goal(), p = state.hearts/g;
+ $('round').textContent = state.round>23 ? `Endless ${state.round-23}` : `Round ${state.round}/23`;
+ $('count').textContent = `${state.hearts.toLocaleString('en-US')}/${g.toLocaleString('en-US')} 💗`;
+ $('fill').style.width = Math.min(p,1)*100+'%';
+ $('owned').textContent = total();
+ $('mute').textContent = state.muted?'🔇':'🔊';
+ $('round').textContent += ` · 👆+${power()}`;
+ const svg = $('egg').firstElementChild;
+ ['.k1','.k2','.k3'].forEach((k,i)=>svg.querySelector(k).classList.toggle('on', p>=[.5,.7,.85][i]));
+ if(!busy) svg.classList.toggle('shake', p>=.5);
+}
+function renderStatus(){
+ const n = Object.keys(state.respawn).length;
+ $('raidChip').textContent = `🧟 Wave ${state.wave+1}: ${fmt(Math.max(0,state.raidMs))}` + (zombies.length?` · ${zombies.length} left`:'');
+ $('raidChip').title = 'Next zombie wave';
+ $('raidChip').classList.toggle('hot', !!(warn||zombies.length));
+ $('deadChip').textContent = `⏳ Respawning: ${n}`;
+ $('deadChip').classList.toggle('hot', n>0);
+ units.forEach(u=>{ const ms=state.respawn[u.id]; u.el.classList.toggle('dead',ms!==undefined); if(ms!==undefined) u.cd.textContent=fmt(ms); });
+ slots.forEach((el,id)=>{ const ms=state.respawn[id]; el.classList.toggle('dead',ms!==undefined); if(ms!==undefined) el.dataset.cd=Math.ceil(ms/1000); });
+}
+
+/* ================= TIM ================= */
+function onTap(el,fn){
+ el.addEventListener('pointerdown', e=>{ e.stopPropagation(); e.preventDefault(); if(e.button===0) fn(); });
+ el.addEventListener('click', e=>{ e.stopPropagation(); if(e.detail===0) fn(); });
+}
+function spawnHeart(u){
+ if(field.querySelectorAll('.heart').length>=30) return;
+ const el = document.createElement('button');
+ el.className='heart'; el.innerHTML=HEART; el.setAttribute('aria-label','Collect heart');
+ const k = parseFloat(field.style.getPropertyValue('--u'));
+ const x = u.x/100*W()+rand(-1.1,1.1)*k, y = u.y/100*H()+rand(-.85,.85)*k;
+ el.style.left = clamp(x,26,W()-26)/W()*100+'%'; el.style.top = clamp(y,26,H()-26)/H()*100+'%';
+ el.style.scale = rand(.8,1.1);
+ onTap(el, ()=>collect(el,power()));
+ field.appendChild(el);
+}
+function fly(el){
+ const a = el.getBoundingClientRect(), b = $('bar').getBoundingClientRect();
+ const f = document.createElement('div');
+ f.className='fly'; f.innerHTML = el.querySelector('svg,img').outerHTML;
+ f.style.left = a.left+a.width/2-18+'px'; f.style.top = a.top+a.height/2-18+'px';
+ document.body.appendChild(f);
+ const dx = b.left+b.width/2-a.left-a.width/2, dy = b.top+b.height/2-a.top-a.height/2;
+ f.animate([{transform:'none'},{transform:'translate(0,-50px) scale(1.4)',offset:.3},{transform:`translate(${dx}px,${dy}px) scale(.4)`,opacity:.6}],{duration:600,easing:'ease-in-out'})
+  .onfinish = ()=>{ f.remove(); $('bar').classList.remove('bump'); void $('bar').offsetWidth; $('bar').classList.add('bump'); };
+}
+function collect(el,v){
+ if(busy || !el.isConnected) return;
+ fly(el); el.remove();
+ const big = !el.classList.contains('heart');
+ beep(big?520:760, big?1200:1100, big?.25:.09, .05);
+ state.stats.hearts += v;
+ state.hearts = Math.min(goal(), state.hearts+v);
+ render(); save();
+ if(state.hearts>=goal()) hatch();
+}
+
+/* ================= TÀI NGUYÊN ĐẶC BIỆT: bay ra từ icon trên HUD, sống 8 giây ================= */
+const drops = new Map(); // i -> {el, life, box}
+const center = el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; };
+const box = (x,y,w,h) => ({l:x-w/2,r:x+w/2,t:y-h/2,b:y+h/2});
+const overlap = (a,b) => Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));
+function placeDrop(i){
+ const d = drops.get(i), f = field.getBoundingClientRect(), from = slots.get('c'+i);
+ if(!d || !from) return;
+ const w = d.el.offsetWidth+4, h = d.el.offsetHeight+10;
+ const obstacles = [];
+ units.forEach(u=>{ const b=box(f.left+u.x/100*W(), f.top+u.y/100*H(), u.el.offsetWidth, u.el.offsetHeight); b.b+=18; obstacles.push(b); });
+ const ew = parseFloat($('egg').style.width);
+ obstacles.push(box(f.left+W()/2, f.top+H()*.52, ew, ew*1.25));
+ drops.forEach(o=>{ if(o!==d && o.box) obstacles.push(o.box); });
+ const px = center(from).x, py = f.top + H()*d.depth;
+ const spots = [];
+ for(let y=f.top+h/2; y<=f.bottom-h/2; y+=10) for(let x=f.left+w/2; x<=f.right-w/2; x+=10) spots.push({x,y,d:Math.hypot(x-px,y-py)});
+ spots.sort((a,b)=>a.d-b.d);
+ let best;
+ for(const s of spots){
+  const b = box(s.x,s.y,w,h), cost = obstacles.reduce((n,o)=>n+overlap(b,o),0);
+  if(!best || cost<best.cost) best = {...s,b,cost};
+  if(cost===0) break;
+ }
+ d.box = best.b; d.el.style.left=best.x+'px'; d.el.style.top=best.y+'px';
+}
+function placeAllDrops(){ drops.forEach(d=>d.box=null); drops.forEach((d,i)=>placeDrop(i)); }
+function removeDrop(i){ const d=drops.get(i); if(d){ d.el.remove(); drops.delete(i); } }
+function spawnDrop(i){
+ removeDrop(i);
+ const from = slots.get('c'+i); if(!from) return;
+ const el = document.createElement('button');
+ el.className='drop'; el.dataset.i=i;
+ el.innerHTML = `<span>${specialIcon(i)}</span><b>+${rewardHearts(i)}</b>`;
+ el.title = `${creature(i).name}: +${rewardHearts(i)} tim`;
+ el.setAttribute('aria-label',el.title);
+ document.body.appendChild(el);
+ drops.set(i,{el,life:rand(6000,8000),depth:rand(.08,.6)});
+ onTap(el, ()=>takeDrop(i));
+ placeDrop(i);
+ const a = center(from); a.x = clamp(a.x, 16, innerWidth-16); const dx = a.x-parseFloat(el.style.left), dy = a.y-parseFloat(el.style.top);
+ el.animate([{translate:`${dx}px ${dy}px`,scale:.3},{translate:`${dx*.4}px ${dy*.4-30}px`,scale:1.25,offset:.6},{translate:'0px 0px',scale:1}],{duration:750,easing:'ease-out'});
+ from.classList.remove('drop-out'); void from.offsetWidth; from.classList.add('drop-out');
+}
+function takeDrop(i){
+ const d = drops.get(i); if(!d || busy) return;
+ drops.delete(i); collect(d.el,rewardHearts(i));
+}
+// vuốt ngón tay (hoặc giữ chuột kéo) để gom tim; vật phẩm đặc biệt chỉ cần lướt qua
+document.addEventListener('pointermove', e=>{
+ if(paused()) return;
+ const dragging = e.pointerType!=='mouse' || e.buttons&1;
+ for(const n of document.elementsFromPoint(e.clientX,e.clientY)){
+  if(n.classList.contains('zombie')) break; // zombie che mất, phải diệt trước
+  if(n.classList.contains('drop')) takeDrop(+n.dataset.i);
+  else if(dragging && n.classList.contains('heart')) collect(n,power());
+ }
+});
+
+/* ================= ZOMBIE ================= */
+function puff(x,y,color){
+ for(let i=0;i<9;i++){
+  const p=document.createElement('div'); p.className='puff';
+  p.style.cssText=`left:${x-11}px;top:${y-11}px;background:${color||'#d9cdea'}`;
+  document.body.appendChild(p);
+  p.animate([{transform:'scale(1)',opacity:.95},{transform:`translate(${Math.cos(i*.7)*46}px,${Math.sin(i*.7)*40-18}px) scale(2.1)`,opacity:0}],{duration:600,easing:'ease-out'}).onfinish=()=>p.remove();
+ }
+}
+const targetEl = id => units.get(id)?.el || slots.get(id);
+const aliveIds = () => [...units.keys(), ...slots.keys()].filter(id=>!(id in state.respawn));
+/* đợt sau đông hơn và nhiều cấp cao hơn */
+function makeWave(w){
+ const n = Math.min(12, 4 + Math.floor(w/2));
+ const maxLv = Math.min(7, 1 + Math.ceil(w/2));
+ let boss = false;
+ return [...Array(n)].map(()=>{
+  let lv = 1 + Math.floor(Math.pow(Math.random(), 1/(1+w*.07))*maxLv);
+  lv = Math.min(lv,maxLv);
+  if(lv===7){ if(boss) lv=4+(Math.random()*3|0); boss=true; }
+  return lv;
+ });
+}
+function startWarning(){
+ const spawns = makeWave(state.wave).map(level=>{ const side=Math.random()*3|0, t=rand(.45,.92);
+  return {level, ...(side===0?{x:0,y:t}:side===1?{x:1,y:t}:{x:rand(.1,.9),y:1})}; });
+ warn = {spawns, arrows: spawns.map(s=>{
+  const a=document.createElement('div'); a.className='arrow';
+  a.textContent = s.x===0?'▶':s.x===1?'◀':'▲';
+  a.style.left=`clamp(24px, ${s.x*100}%, calc(100% - 24px))`; a.style.top=`clamp(24px, ${s.y*100}%, calc(100% - 24px))`;
+  document.body.appendChild(a); return a; })};
+ document.body.classList.add('alarm');
+}
+function clearWarning(){
+ if(warn) warn.arrows.forEach(a=>a.remove());
+ warn=null; document.body.classList.remove('alarm');
+}
+const placeZombie = z => z.el.style.transform = `translate(${z.x}px,${z.y}px) translate(-50%,-50%)`;
+function sizeZombie(z){
+ const base = clamp(Math.min(innerWidth,innerHeight)*.15, 66, 118);
+ z.el.style.height = base*ZOMBIES[z.level-1][1]+'px';
+}
+function spawnRaid(){
+ const spawns = warn.spawns; clearWarning();
+ state.wave++;
+ spawns.slice(0, Math.max(0,16-zombies.length)).forEach(s=>{
+  const name = ZOMBIES[s.level-1][0];
+  const el=document.createElement('button');
+  el.className='zombie'; el.dataset.level=s.level;
+  el.setAttribute('aria-label',`Level ${s.level} zombie`);
+  el.innerHTML = `<i><u></u></i>${pic(name)}<em>Lv${s.level}</em>`;
+  const z={el,level:s.level,hp:s.level,x:s.x*innerWidth,y:s.y*innerHeight,target:null,chew:0,rest:0,gnaw:false,
+   jx:rand(-18,18),jy:rand(-8,12),img:el.querySelector('img'),hpBar:el.querySelector('u')};
+  sizeZombie(z);
+  onTap(el, ()=>hitZombie(z));
+  document.body.appendChild(el); zombies.push(z); placeZombie(z);
+ });
+ state.raidMs = freshRaid();
+ save();
+}
+function release(z){ if(z.target && !zombies.some(o=>o!==z && o.target===z.target && o.chew>0)) targetEl(z.target)?.classList.remove('chewed'); z.target=null; z.chew=0; z.el.classList.remove('eat'); }
+function removeZombie(z){ release(z); z.el.remove(); zombies=zombies.filter(o=>o!==z); }
+function floatText(x,y,text,cls){
+ const t=document.createElement('div'); t.className='loss '+(cls||'');
+ t.textContent=text; t.style.left=x+'px'; t.style.top=y+'px';
+ document.body.appendChild(t);
+ t.animate([{translate:'0 0',opacity:1},{translate:'0 -50px',opacity:0}],{duration:900}).onfinish=()=>t.remove();
+}
+function hitZombie(z){
+ if(!zombies.includes(z) || paused()) return;
+ z.hp--;
+ if(z.hp>0){
+  z.hpBar.style.width = z.hp/z.level*100+'%';
+  z.img.animate([{filter:'brightness(2.4)',scale:'.9'},{filter:'none',scale:'1'}],{duration:160,composite:'add'});
+  return;
+ }
+ puff(z.x,z.y);
+ state.stats.zombies++; removeZombie(z);
+ const bonus = Math.min(z.level, goal()-state.hearts); // thưởng tim bằng cấp của zombie
+ state.hearts += bonus; state.stats.hearts += bonus;
+ floatText(z.x,z.y-20,`+${z.level} 💗`,'gain');
+ render(); save();
+ if(state.hearts>=goal()) hatch();
+}
+function eat(id){
+ const c = center(targetEl(id));
+ state.respawn[id]=RESPAWN_MS; state.stats.eaten++;
+ puff(c.x,c.y,'#cfd9b0');
+}
+/* thứ tự ưu tiên: 6 nhân vật → sinh vật/thần trên HUD → trứng */
+const prey = () => { const chars=[...units.keys()].filter(id=>!(id in state.respawn)); return chars.length ? chars : aliveIds(); };
+function moveZombie(z,dt){
+ if(z.rest>0){ z.rest-=dt; return; }
+ const list = prey();
+ if(z.target && (!list.includes(z.target))) release(z);
+ if(!z.target && list.length){
+  const taken = new Set(zombies.map(o=>o.target));
+  const free = list.filter(id=>!taken.has(id));
+  const dist = id => { const c=center(targetEl(id)); return Math.hypot(c.x-z.x,c.y-z.y); };
+  const pool = (free.length?free:list).slice().sort((a,b)=>dist(a)-dist(b));
+  z.target = pool[Math.random()*Math.min(3,pool.length)|0];
+ }
+ let tx, ty;
+ if(z.target){ const c=center(targetEl(z.target)); tx=c.x+z.jx; ty=c.y+z.jy; z.gnaw=false; }
+ else{ // hết mục tiêu: bám quanh trứng để gặm
+  const e = $('egg').getBoundingClientRect(), k = zombies.indexOf(z);
+  tx = e.left+e.width*(.05+.9*((k*.37)%1)); ty = e.top+e.height*.8+z.jy;
+ }
+ const d = Math.hypot(tx-z.x,ty-z.y);
+ const speed = Math.max(50, Math.min(innerWidth,innerHeight)*.095) * ZOMBIES[z.level-1][2];
+ if(d>14){
+  const step=Math.min(d,speed*dt/1000); z.x+=(tx-z.x)/d*step; z.y+=(ty-z.y)/d*step;
+  if(Math.abs(tx-z.x)>6) z.img.style.transform = tx<z.x ? 'scaleX(-1)' : '';
+  placeZombie(z); return;
+ }
+ if(!z.target){ z.gnaw=true; return; }
+ z.chew+=dt; z.el.classList.add('eat'); targetEl(z.target).classList.add('chewed');
+ if(z.chew>=1300){ const id=z.target; release(z); eat(id); z.rest=700; save(); }
+}
+let gnawMs = 0;
+function gnawEgg(dt){
+ if(!zombies.some(z=>z.gnaw && !z.target)){ gnawMs=0; return; }
+ gnawMs += dt;
+ if(gnawMs<1000) return;
+ gnawMs -= 1000;
+ const lost = Math.min(10,state.hearts); state.hearts -= lost;
+ const e = $('egg').getBoundingClientRect();
+ floatText(e.left+e.width/2, e.top+e.height*.3, '-10 💔'); render();
+}
+
+/* ================= SFX & THOẠI ================= */
+/* File âm thanh theo slot (tùy chọn): {'Pegasus':'pegasus.mp3', 'titan':'titan.mp3'}. Không có file thì tự tổng hợp. */
+const SOUNDS = {};
+/* File đọc tên theo slot (tùy chọn): {'Pegasus':'voice/pegasus.mp3', 'Zeus':'voice/zeus.mp3', 'Titan':'voice/titan.mp3'}.
+   Có file thì phát file; thiếu hoặc lỗi thì trình duyệt tự đọc bằng giọng en-US. */
+const VOICE_ASSETS = {};
+const LINES = {
+ Pegasus:'Skyward!', Cerberus:'Three jaws!', Centaur:'Charge!', Hydra:'No mercy!', Phoenix:'Rebirth!',
+ Griffin:'Talon strike!', Minotaur:'Break through!', Medusa:'Stone gaze!', Chimera:'Wildfire!', Cyclops:'Quake!',
+ Zeus:'Thunder falls!', Poseidon:'Tides rise!', Hades:'Shadows claim!', Athena:'Aegis shines!',
+ Apollo:'Dawn burns!', Artemis:'Moon pierces!', Ares:'Crush all!', Hephaestus:'Forge ignites!',
+ Demeter:'Earth wakes!', Hera:'Kneel now!', Hermes:'Swift wind!', Dionysus:'Frenzy breaks!',
+ Titan:'Unity reigns!'
+};
+let noiseBuf, playing = [];
+function ctx(){ audio = audio || new (window.AudioContext||window.webkitAudioContext)(); audio.resume(); return audio; }
+/* một nốt: dạng sóng, tần số đầu/cuối, thời điểm, độ dài, âm lượng, rung */
+function tone(type,f1,f2,at,dur,vol=.12,vib=0){
+ const a=ctx(), t=a.currentTime+at, o=a.createOscillator(), g=a.createGain();
+ o.type=type; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+ if(vib){ const l=a.createOscillator(), d=a.createGain(); l.frequency.value=vib; d.gain.value=f1*.08; l.connect(d).connect(o.frequency); l.start(t); l.stop(t+dur); }
+ g.gain.setValueAtTime(.001,t); g.gain.linearRampToValueAtTime(vol,t+.03); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur); playing.push(o);
+}
+/* tiếng ồn qua bộ lọc: gió, vỗ cánh, rít, lửa, dậm đất */
+function hiss(type,f1,f2,at,dur,vol=.2){
+ const a=ctx(), t=a.currentTime+at;
+ if(!noiseBuf){ noiseBuf=a.createBuffer(1,a.sampleRate*2,a.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+ const s=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain();
+ s.buffer=noiseBuf; f.type=type; f.frequency.setValueAtTime(f1,t); f.frequency.exponentialRampToValueAtTime(f2,t+dur);
+ g.gain.setValueAtTime(.001,t); g.gain.linearRampToValueAtTime(vol,t+.03); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ s.connect(f).connect(g).connect(a.destination); s.start(t); s.stop(t+dur); playing.push(s);
+}
+const chime = (notes,type='sine') => notes.forEach((f,k)=>tone(type,f,f,k*.11,.6,.09));
+const SFX = {
+ Pegasus(){ tone('sawtooth',700,1300,0,.25,.06,18); tone('sawtooth',1200,500,.22,.45,.06,16); [0,.22,.44,.66].forEach(a=>hiss('bandpass',700,300,a,.16,.25)); },
+ Cerberus(){ [[95,0],[120,.09],[75,.18]].forEach(([f,a])=>tone('sawtooth',f,f*.6,a,.75,.11,28)); hiss('lowpass',600,150,0,.9,.15); },
+ Centaur(){ [0,.13,.34,.47,.68,.81].forEach(a=>{ hiss('bandpass',900,500,a,.07,.45); tone('triangle',180,70,a,.09,.18); }); tone('sawtooth',140,90,.55,.55,.08,20); },
+ Hydra(){ [0,.22,.44,.66].forEach((a,k)=>hiss('highpass',2500+k*700,6500,a,.3,.14)); },
+ Phoenix(){ hiss('bandpass',300,4000,0,.7,.25); tone('square',800,2200,.15,.5,.04,12); [1046,1318,1568,2093].forEach((f,k)=>tone('sine',f,f,.45+k*.08,.5,.08)); },
+ Griffin(){ tone('sawtooth',2300,1100,0,.45,.07,30); tone('sawtooth',160,80,.4,.65,.14,24); hiss('lowpass',800,200,.4,.6,.15); },
+ Minotaur(){ tone('sawtooth',110,55,0,.8,.16,18); [.55,.85].forEach(a=>{ tone('sine',90,35,a,.28,.35); hiss('lowpass',300,80,a,.2,.3); }); },
+ Medusa(){ hiss('highpass',4000,7000,0,.5,.18); hiss('bandpass',6000,3000,.35,.7,.25); tone('sine',600,300,.2,.8,.05,9); },
+ Chimera(){ tone('sawtooth',170,85,0,.6,.13,26); hiss('lowpass',400,3500,.35,.7,.3); [.7,.8,.92].forEach(a=>hiss('bandpass',2500,1500,a,.05,.3)); },
+ Cyclops(){ hiss('lowpass',500,200,0,.45,.3); hiss('lowpass',350,120,.4,.45,.3); tone('sine',70,28,.75,.7,.45); hiss('lowpass',200,60,.75,.6,.35); },
+ Zeus(){ hiss('highpass',3000,800,0,.15,.4); hiss('lowpass',900,80,.1,1,.4); tone('sawtooth',90,40,.1,.8,.1); },
+ Poseidon(){ hiss('lowpass',200,1800,0,.6,.3); hiss('lowpass',1800,250,.55,.6,.25); chime([262,330,392]); },
+ Athena(){ chime([523,659,784,1046],'triangle'); },
+ Apollo(){ chime([392,523,659,784,1046]); },
+ Artemis(){ hiss('bandpass',4000,900,0,.25,.3); chime([880,1175,1760]); },
+ Ares(){ [0,.18].forEach(a=>{ tone('square',220,200,a,.12,.08); hiss('highpass',3500,2000,a,.12,.25); }); chime([147,196],'sawtooth'); },
+ Hephaestus(){ [0,.25,.5].forEach(a=>{ tone('square',1250,1200,a,.14,.06); tone('sine',2500,2450,a,.25,.07); }); hiss('lowpass',300,1500,.55,.5,.2); },
+ Demeter(){ tone('sine',80,130,0,.8,.2); chime([330,415,494,659],'triangle'); },
+ Hera(){ chime([294,370,440,587],'triangle'); tone('sine',147,147,0,1,.1); },
+ Hermes(){ hiss('bandpass',500,5000,0,.35,.3); chime([784,988,1175,1568]); },
+ Dionysus(){ [392,494,587,494,784].forEach((f,k)=>tone('triangle',f,f*1.02,k*.12,.2,.11,7)); },
+ Hades(){ tone('sawtooth',130,45,0,1.1,.11,6); hiss('bandpass',800,150,0,1,.2); },
+ Titan(){ tone('sine',65,45,0,1.3,.3); chime([262,330,392,523,659,784,1046],'triangle'); hiss('highpass',2000,7000,.6,.8,.1); }
+};
+let voiceTimers = [];
+function stopVoices(){
+ voiceTimers.forEach(clearTimeout); voiceTimers=[];
+ playing.forEach(n=>{ try{ n.stop(); }catch(e){} }); playing=[];
+ try{ speechSynthesis.cancel(); }catch(e){}
+}
+function sfxFor(name){
+ const synth = () => { try{ (SFX[name]||SFX.Athena)(); }catch(e){} };
+ const url = SOUNDS[name] || SOUNDS[name.toLowerCase()];
+ if(!url) return synth();
+ try{ const a=sfxEl||new Audio(); a.src=url; playing.push({stop:()=>a.pause()}); a.play().catch(synth); }catch(e){ synth(); }
+}
+/* đọc tên: ưu tiên file trong VOICE_ASSETS, không có thì dùng speechSynthesis */
+function speakName(name){
+ const tts = () => { try{
+  const u=new SpeechSynthesisUtterance(name); u.lang='en-US'; u.rate=.95;
+  const v=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang)); if(v) u.voice=v;
+  speechSynthesis.speak(u);
+ }catch(e){} };
+ const url = VOICE_ASSETS[name] || VOICE_ASSETS[name.toLowerCase()];
+ // chờ một nhịp sau cancel() để Chrome không nuốt mất câu đọc
+ const later = () => voiceTimers.push(setTimeout(tts,60));
+ if(!url) return later();
+ try{
+  // dùng lại thẻ audio đã mở khóa, vì iOS chặn thẻ mới tạo ngoài cử chỉ chạm
+  const a=voiceEl||new Audio(); a.src=url; let failed=false; voiceFile=a;
+  const fallback = () => { if(!failed){ failed=true; later(); } };
+  a.onerror=fallback; playing.push({stop:()=>{ failed=true; a.pause(); }}); a.play().catch(fallback);
+ }catch(e){ later(); }
+}
+/* bong bóng tên 1,5s phía trên anchor + đọc tên + SFX */
+function announce(name,x,y){
+ document.querySelectorAll('.bubble').forEach(b=>b.remove());
+ const b=document.createElement('div'); b.className='bubble'; b.innerHTML=`${name}<small>${LINES[name]||''}</small>`;
+ document.body.appendChild(b);
+ b.style.left=clamp(x, b.offsetWidth/2+6, innerWidth-b.offsetWidth/2-6)+'px';
+ b.style.top=Math.max(y, b.offsetHeight+6)+'px';
+ b.animate([{scale:.4,opacity:0},{scale:1.1,opacity:1,offset:.15},{scale:1,opacity:1,offset:.2},{scale:1,opacity:1,offset:.85},{scale:.9,opacity:0}],{duration:1600,fill:'forwards'}).onfinish=()=>b.remove();
+ if(state.muted || !unlocked) return;
+ stopVoices(); duckUntil=performance.now()+1600; speakName(name);
+ voiceTimers.push(setTimeout(()=>sfxFor(name),750)); // SFX vang sau tên để không át giọng đọc
+}
+/* Mở khóa âm thanh ngay trong cử chỉ chạm. iOS có lúc chỉ tính touchend/click là "có tương tác",
+   nên nghe cả pointerdown lẫn touchend và click; chỉ đánh dấu xong khi AudioContext đã chạy. */
+const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+let voiceEl=null, sfxEl=null, ttsPrimed=false;
+function unlockAudio(e){
+ try{ const a=ctx(); const s=a.createBufferSource(); s.buffer=a.createBuffer(1,1,22050); s.connect(a.destination); s.start(0); }catch(err){}
+ if(!voiceEl) try{ voiceEl=new Audio(); sfxEl=new Audio(); [voiceEl,sfxEl].forEach(el=>{ el.src=SILENCE; const p=el.play(); if(p) p.catch(()=>{}); }); }catch(err){}
+ if(!ttsPrimed) try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); if(e.type!=='pointerdown' || e.pointerType==='mouse') ttsPrimed=true; }catch(err){}
+ unlocked = true;
+}
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev, unlockAudio, {capture:true,passive:true}));
+document.addEventListener('gesturestart', e=>e.preventDefault()); // chặn phóng to bằng hai ngón trên iOS
+
+/* ================= TRIỆU HỒI PHÉP THUẬT ================= */
+/* màu phép theo đúng loại tài nguyên: Mặt trời, Lửa, Sao, Nước, Sét, Lá, Trăng, Pha lê */
+const SPELLS = [['Sun','#ffd23f'],['Fire','#ff6b2d'],['Star','#ffe45c'],['Water','#4fc3f7'],['Lightning','#fff04a'],['Leaf','#8bd14a'],['Moonlight','#c9b6ff'],['Crystal','#d58cff']];
+const spellOf = i => i===23 ? SPELLS[4] : SPELLS[(i-1)%SPELLS.length]; // Titan phóng Sét
+const summonCost = i => 50*i;
+const summonList = () => [...Array(state.unlocked)].map((_,k)=>k+1).concat(state.titan?[23]:[]);
+const summonBar = $('summonBar');
+let hero = null, barCount = -1;
+function summonState(i){ // lý do đang khóa, hoặc '' nếu dùng được
+ if(state.summonedInRound[i]) return 'Used';
+ if('c'+i in state.respawn) return '⏳ '+fmt(state.respawn['c'+i]);
+ if(state.hearts<summonCost(i)) return 'Not enough hearts';
+ if(state.casting) return 'Casting';
+ return '';
+}
+function renderSummon(){
+ const show = !busy && state.unlocked>0 && !!(warn || zombies.length || state.casting);
+ if(show && barCount!==summonList().length){
+  barCount = summonList().length;
+  summonBar.innerHTML = '<b>✨ Sum-<br>mon</b>' + summonList().map(i=>`<button class="summon" data-i="${i}">${creature(i).art()}<small></small></button>`).join('');
+ }
+ if(show!==summonBar.classList.contains('show')){ summonBar.classList.toggle('show',show); layout(); }
+ if(!show) return;
+ summonBar.querySelectorAll('.summon').forEach(b=>{
+  const i=+b.dataset.i, why=summonState(i);
+  b.disabled = !!why;
+  const label = why==='Used'||why.startsWith('⏳') ? why : `💗 ${summonCost(i)}`;
+  const small = b.lastElementChild; if(small.textContent!==label) small.textContent=label;
+  b.title = `${creature(i).name} (${spellOf(i)[0]}): ${why||'clears all zombies'}`;
+ });
+}
+summonBar.addEventListener('click', e=>{ const b=e.target.closest('.summon'); if(b) summon(+b.dataset.i); });
+function summon(i){
+ if(paused() || !(warn||zombies.length) || !summonList().includes(i) || summonState(i)) return;
+ state.hearts -= summonCost(i);
+ state.summonedInRound[i] = true;
+ state.casting = {i, ms:1700};
+ showHero(); render(); save();
+}
+function showHero(){
+ const {i}=state.casting, f=field.getBoundingClientRect();
+ hero = document.createElement('div'); hero.className='hero';
+ hero.style.setProperty('--c',spellOf(i)[1]);
+ hero.style.left=f.left+f.width/2+'px'; hero.style.top=f.top+f.height*.64+'px';
+ hero.innerHTML = `${creature(i).art()}<span class="lbl">${creature(i).name} · ${spellOf(i)[0]}</span>`;
+ document.body.appendChild(hero);
+ announce(creature(i).name, f.left+f.width/2, f.top+f.height*.64-95);
+ hero.animate([{scale:.2,opacity:0},{scale:1.15,opacity:1,offset:.7},{scale:1,opacity:1}],{duration:600,easing:'ease-out'});
+}
+function cancelCast(){ state.casting=null; if(hero){ hero.remove(); hero=null; } }
+function tickCast(dt){
+ const c=state.casting; if(!c) return;
+ if(c.ms>0){ c.ms-=dt; return; }
+ if(!zombies.length){
+  if(warn || state.raidMs<=WARN_MS) return; // gọi lúc cảnh báo: chờ zombie xuất hiện rồi mới phóng phép
+  state.hearts = Math.min(goal(), state.hearts+summonCost(c.i)); // đã tự diệt hết: hoàn tim và lượt
+  delete state.summonedInRound[c.i]; cancelCast(); render(); save(); return;
+ }
+ // chờ zombie đi hẳn vào màn hình
+ if(zombies.some(z=>z.x<30||z.x>innerWidth-30||z.y>innerHeight-30) && (c.wait=(c.wait||0)+dt)<700) return;
+ release_spell(c.i);
+}
+function release_spell(i){
+ const color=spellOf(i)[1], from=center(hero), targets=zombies.slice(), h=hero;
+ state.casting=null; hero=null;
+ h.animate([{scale:1,opacity:1},{scale:1.3,opacity:1,offset:.5},{scale:.6,opacity:0}],{duration:800,fill:'forwards'}).onfinish=()=>h.remove();
+ let bonus=0;
+ targets.forEach(z=>{
+  const x=z.x, y=z.y;
+  const p=document.createElement('div'); p.className='spell'; p.style.setProperty('--c',color);
+  p.innerHTML=specialIcon(i===23?5:i); p.style.left=from.x+'px'; p.style.top=from.y+'px';
+  document.body.appendChild(p);
+  p.animate([{translate:'0 0',scale:.5},{translate:`${x-from.x}px ${y-from.y}px`,scale:1.4,rotate:'360deg'}],{duration:450,easing:'ease-in',fill:'forwards'}).onfinish=()=>{
+   p.remove();
+   const b=document.createElement('div'); b.className='boom'; b.style.setProperty('--c',color); b.style.left=x+'px'; b.style.top=y+'px';
+   document.body.appendChild(b);
+   b.animate([{scale:.2,opacity:1},{scale:1.4,opacity:0}],{duration:550}).onfinish=()=>b.remove();
+   puff(x,y,color); floatText(x,y-20,`+${z.level} 💗`,'gain');
+  };
+  bonus+=z.level; state.stats.zombies++; removeZombie(z);
+ });
+ flash(); beep(900,120,.7,.1,'sawtooth');
+ const gain=Math.min(bonus, goal()-state.hearts);
+ state.hearts+=gain; state.stats.hearts+=gain;
+ render(); save();
+ if(state.hearts>=goal()) setTimeout(()=>{ if(!busy && state.hearts>=goal()) hatch(); },700);
+}
+
+/* ================= KHÔNG KHÍ ĐỢT RAID: trời tối nhẹ, banner, nhạc nền ================= */
+function updateRaid(){
+ const on = !!(warn||zombies.length) && !busy && !fusing;
+ $('night').classList.toggle('on', on);
+ const banner=$('banner');
+ banner.style.display = on?'block':'none';
+ if(on){
+  const active = !warn;
+  banner.classList.toggle('active', active);
+  banner.style.top = active ? field.getBoundingClientRect().top+6+'px' : '';
+  const text = active ? `🧟 Zombie Raid! ${zombies.length} left` : `🧟 Zombie raid incoming! ${Math.max(1,Math.ceil(state.raidMs/1000))}`;
+  if(banner.textContent!==text) banner.textContent=text;
+ }
+ updateMusic(on && !state.muted && !document.hidden);
+}
+/* Nhạc nền không lời, tổng hợp bằng Web Audio: tiếng nền trầm + giai điệu hộp nhạc điệu thứ */
+const BGM_GAIN = .5, DUCK = .18;
+const MELODY = [440,0,523,0,494,0,330,0, 440,0,622,0,587,0,0,0, 349,0,440,0,415,0,330,0, 294,0,311,0,330,0,0,0];
+let music = null, duckUntil = 0, voiceFile = null;
+function startMusic(){
+ const a=audio, master=a.createGain(), t=a.currentTime;
+ master.gain.setValueAtTime(.001,t); master.connect(a.destination);
+ const nodes = [110,164.8,220.6].map((f,k)=>{
+  const o=a.createOscillator(), g=a.createGain(), l=a.createOscillator(), d=a.createGain();
+  o.type=k?'sine':'triangle'; o.frequency.value=f; g.gain.value=[.05,.028,.014][k];
+  l.frequency.value=.11+k*.07; d.gain.value=g.gain.value*.6; l.connect(d).connect(g.gain);
+  o.connect(g).connect(master); o.start(); l.start(); return [o,l];
+ }).flat();
+ return {master,nodes,next:t+.3,step:0,level:-1};
+}
+function pluck(f,at){
+ const o=audio.createOscillator(), g=audio.createGain();
+ o.type='sine'; o.frequency.value=f;
+ g.gain.setValueAtTime(.001,at); g.gain.linearRampToValueAtTime(.07,at+.02); g.gain.exponentialRampToValueAtTime(.001,at+1.3);
+ o.connect(g).connect(music.master); o.start(at); o.stop(at+1.35);
+}
+function stopMusic(){
+ if(!music) return;
+ const m=music, t=audio.currentTime; music=null;
+ m.master.gain.cancelScheduledValues(t); m.master.gain.setTargetAtTime(0,t,.15);
+ m.nodes.forEach(n=>n.stop(t+.8));
+ setTimeout(()=>m.master.disconnect(),2000);
+}
+const speaking = () => performance.now()<duckUntil || !!(performance.now()<duckUntil+2500 && window.speechSynthesis && speechSynthesis.speaking) || !!(voiceFile&&!voiceFile.paused&&!voiceFile.ended);
+function updateMusic(want){
+ if(!want || !audio || audio.state!=='running') return stopMusic();
+ if(!music) music=startMusic();
+ const level = BGM_GAIN*(speaking()?DUCK:1), t=audio.currentTime;
+ if(level!==music.level){ music.master.gain.cancelScheduledValues(t); music.master.gain.setTargetAtTime(level,t,level<music.level?.05:.4); music.level=level; }
+ if(music.next<t) music.next=t+.1;
+ while(music.next<t+.5){ const f=MELODY[music.step++%MELODY.length]; if(f) pluck(f,music.next); music.next+=.34; }
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) stopMusic(); });
+
+/* ================= VÒNG LẶP ================= */
+const paused = () => busy || fusing || !!document.querySelector('.overlay.show');
+let baseMs = BASE_MS, saveMs = 0;
+function tick(dt){
+ // nguồn đặc biệt chỉ dừng khi chủ nhân đang chờ hồi sinh
+ if(!fusing) for(let i=1;i<=state.unlocked;i++){
+  if('c'+i in state.respawn) continue;
+  state.special[i] = (state.special[i] ?? intervalSec(i)*1000) - dt;
+  if(state.special[i]<=0){ state.special[i]+=intervalSec(i)*1000; spawnDrop(i); }
+ }
+ saveMs+=dt; if(saveMs>=1000){ saveMs=0; save(); }
+ if(paused()) return;
+ state.stats.ms+=dt;
+ drops.forEach((d,i)=>{ d.life-=dt; d.el.classList.toggle('ending', d.life<2000 && (d.life/200|0)%2===0); if(d.life<=0) removeDrop(i); });
+ for(const id in state.respawn){
+  state.respawn[id]-=dt;
+  if(state.respawn[id]<=0){
+   delete state.respawn[id];
+   const el=targetEl(id);
+   if(el){ el.animate([{filter:'brightness(3) drop-shadow(0 0 18px #ffe67a)',scale:1.35},{filter:'none',scale:1}],{duration:1100}); beep(440,880,.4,.05); }
+  }
+ }
+ baseMs-=dt;
+ if(baseMs<=0){ baseMs+=BASE_MS; units.forEach(u=>{ if(!(u.id in state.respawn)) spawnHeart(u); }); }
+ state.raidMs-=dt;
+ if(!warn && state.raidMs<=WARN_MS) startWarning();
+ if(warn){
+  if(state.raidMs<=0) spawnRaid();
+ }
+ [...zombies].forEach(z=>moveZombie(z,dt));
+ tickCast(dt);
+ gnawEgg(dt);
+}
+let last = performance.now();
+let uiMs = 0;
+function loop(now){
+ const dt = Math.max(0, Math.min(now-last,100)); last=now;
+ tick(dt); updateRaid();
+ uiMs += dt; if(uiMs>=120){ uiMs=0; if(!paused()){ renderStatus(); renderSummon(); } }
+ requestAnimationFrame(loop);
+}
+addEventListener('resize', ()=>{ layout(); zombies.forEach(sizeZombie); });
+addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(); });
+
+/* ================= NỞ TRỨNG, HỢP THỂ ================= */
+function flash(){ $('flash').animate([{opacity:0},{opacity:.95,offset:.3},{opacity:0}],{duration:1100}); }
+function clearBoard(){ field.querySelectorAll('.heart').forEach(e=>e.remove()); [...drops.keys()].forEach(removeDrop); zombies.slice().forEach(removeZombie); clearWarning(); cancelCast(); renderSummon(); document.querySelectorAll('.bubble').forEach(b=>b.remove()); }
+function winCard(){
+ if(state.round>23){
+  $('winTitle').textContent='🌟 The Endless Egg Hatched!'; $('winArt').innerHTML=titanArt();
+  $('winName').textContent=`Endless ${state.round-23} Complete`; $('winDesc').textContent='Titan blesses the meadow. The next round needs 4,000 more hearts.';
+ }else if(state.round===23){
+  $('winTitle').textContent='⚡ Fusion Complete!'; $('winArt').innerHTML=titanArt();
+  $('winName').textContent='✨ Titan ✨'; $('winDesc').textContent='The power of twelve Olympians is now one. Bonus: summon Titan to wipe out a raid (1,150 hearts).';
+ }else{
+  const c=creature(state.unlocked);
+  $('winTitle').textContent='🎉 The Egg Hatched!'; $('winArt').innerHTML=c.art();
+  $('winName').textContent=`✨ ${c.name} ✨`;
+  $('winDesc').textContent=`${c.desc} Bonus: +${rewardHearts(state.unlocked)} hearts every ${intervalSec(state.unlocked)} seconds.`;
+ }
+ $('winTier').textContent = state.round>23 ? 'Endless Mode' : state.round===23 ? 'Titan · Fusion Tier' : `${creature(state.unlocked).type} · ${state.unlocked<=10?state.unlocked+' of 10':(state.unlocked-10)+' of 12'}`;
+ $('next').textContent = state.round===23 ? 'View Summary ➜' : 'Next Round ➜';
+ $('win').classList.add('show');
+ if(state.round<=23){
+  const name = state.round===23 ? 'Titan' : creature(state.unlocked).name;
+  setTimeout(()=>{ if(!$('win').classList.contains('show')) return; const a=$('winArt').getBoundingClientRect(); announce(name, a.left+a.width/2, a.top+2); },500);
+ }
+}
+function hatch(){
+ busy=true; clearBoard(); renderSummon(); state.raidMs=Math.max(state.raidMs,8000);
+ $('book').classList.remove('show'); $('summary').classList.remove('show');
+ if(state.round<=22 && state.unlocked<state.round){ state.unlocked=state.round; state.special[state.unlocked]=intervalSec(state.unlocked)*1000; }
+ const fuseNow = state.round===23;
+ if(fuseNow) state.titan=true;
+ state.hatched=true; save(); render();
+ const svg=$('egg').firstElementChild;
+ svg.classList.remove('shake'); svg.classList.add('wild');
+ setTimeout(()=>{ svg.classList.remove('wild'); svg.classList.add('open'); flash(); beep(400,1300,.8,.08); },1200);
+ setTimeout(()=>{ const done=()=>{ renderRoster(); render(); winCard(); }; fuseNow ? fuse(done) : done(); },2200);
+}
+function fuse(done){
+ fusing=true;
+ const box=$('fusion');
+ box.innerHTML='<p>The twelve Olympians are fusing…</p>'; box.classList.add('show');
+ const R=Math.min(innerWidth,innerHeight)*.36;
+ GODS.forEach(([n],i)=>{
+  const o=document.createElement('div'); o.className='orb'; o.innerHTML=pic(n); box.appendChild(o);
+  const at=(a,r,s)=>`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(${s})`, a=i*Math.PI/6;
+  o.animate([{transform:at(a,R*2.5,.3),opacity:0},{transform:at(a+.6,R,1),opacity:1,offset:.25},{transform:at(a+2.6,R,1),offset:.6},{transform:at(a+5.5,0,.3),opacity:1,offset:.95},{transform:at(a+5.5,0,0),opacity:0}],{duration:5000,fill:'forwards',easing:'ease-in-out'});
+ });
+ setTimeout(()=>beep(120,900,1.6,.08,'triangle'),3000);
+ setTimeout(()=>{ flash(); box.classList.remove('show'); fusing=false; done(); },5000);
+}
+function newRound(){ busy=false; state.hatched=false; drawEgg(); renderRoster(); render(); renderStatus(); save(); }
+$('next').onclick=()=>{
+ $('win').classList.remove('show');
+ const wasTitan = state.round===23;
+ state.round++; state.hearts=0; state.summonedInRound={}; newRound();
+ if(wasTitan) showSummary();
+};
+function showSummary(){
+ const s=state.stats;
+ $('sumArt').innerHTML = state.titan?titanArt():''; $('sumArt').style.display=state.titan?'':'none';
+ $('sumBody').innerHTML=`Collection: ${total()}/23<br>Hearts collected: ${s.hearts.toLocaleString('en-US')}<br>Zombies defeated: ${s.zombies}<br>Times eaten by zombies: ${s.eaten}<br>Time played: ${Math.floor(s.ms/60000)} min`;
+ $('resume').textContent = state.titan?'Continue Endless Mode ∞':'Keep Playing';
+ $('summary').classList.add('show');
+}
+$('resume').onclick=()=>$('summary').classList.remove('show');
+/* ================= BỘ SƯU TẬP & NÚT ================= */
+const cell=(open,name,art,note)=> open ? `<div class="cell">${art()}<b>${name}</b>${note}</div>` : `<div class="cell"><div class="pic">❓</div><b>Locked</b></div>`;
+let resetArmed=false;
+$('openBook').onclick=()=>{
+ if(busy||fusing) return;
+ const range=(from,to)=>[...Array(to-from+1)].map((_,k)=>{ const i=from+k,c=creature(i); return cell(i<=state.unlocked,c.name,c.art,`+${rewardHearts(i)} hearts / ${intervalSec(i)}s`); }).join('');
+ $('bookCount').textContent=`${total()}/23`;
+ $('bookBody').innerHTML=`<h3>Mythical Creatures (${Math.min(state.unlocked,10)}/10)</h3><div class="grid">${range(1,10)}</div>
+  <h3>Olympian Gods (${Math.max(0,state.unlocked-10)}/12)</h3><div class="grid">${range(11,22)}</div>
+  <h3>Titan (${state.titan?1:0}/1)</h3><div class="grid">${cell(state.titan,'Titan',titanArt,'Twelve gods fused')}</div>`;
+ resetArmed=false; $('reset').textContent='Start Over';
+ $('book').classList.add('show');
+};
+document.querySelector('[data-close]').onclick=()=>$('book').classList.remove('show');
+$('showSum').onclick=()=>{ $('book').classList.remove('show'); showSummary(); };
+$('book').onclick=e=>{ if(e.target===$('book')) $('book').classList.remove('show'); };
+$('reset').onclick=()=>{
+ if(!resetArmed){ resetArmed=true; $('reset').textContent='Click again to erase all'; return; }
+ clearBoard(); barCount=-1; const muted=state.muted; state=fresh(); state.muted=muted;
+ $('book').classList.remove('show'); newRound();
+ try{ store.remove(OLD_KEY); }catch(e){}
+};
+$('mute').onclick=()=>{ state.muted=!state.muted; if(state.muted){ stopVoices(); stopMusic(); } else try{ ctx(); }catch(e){} render(); save(); };
+
+drawEgg(); renderRoster(); render(); renderStatus();
+if(state.hatched){ busy=true; $('egg').firstElementChild.classList.add('open'); winCard(); }
+else if(state.hearts>=goal()) hatch();
+if(state.casting && !state.hatched) showHero();
+if(window.ResizeObserver) new ResizeObserver(()=>layout()).observe(field); // thanh trên/dưới đổi chiều cao thì xếp lại
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
